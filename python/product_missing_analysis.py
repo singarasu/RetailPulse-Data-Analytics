@@ -69,3 +69,17 @@ print(
     .head(10)
     .to_string(index=False)
 )
+
+dimension_columns = [
+    "product_weight_g",
+    "product_length_cm",
+    "product_height_cm",
+    "product_width_cm"
+]
+
+dimension_missing = products[
+    products[dimension_columns].isna().any(axis=1)
+]
+
+print("\nProducts with missing physical dimensions:")
+print(dimension_missing.to_string(index=False))
