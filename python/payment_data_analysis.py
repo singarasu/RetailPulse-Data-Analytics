@@ -41,3 +41,26 @@ print(
         subset=["order_id", "payment_sequential"]
     ).sum()
 )
+
+print("\nZero or Negative Payment Records:")
+print(payments[payments["payment_value"] <= 0].to_string(index=False))
+
+print("\nUndefined Payment Type Records:")
+print(
+    payments[
+        payments["payment_type"] == "not_defined"
+    ].to_string(index=False)
+)
+
+print("\nZero Installment Records:")
+print(
+    payments[
+        payments["payment_installments"] == 0
+    ].to_string(index=False)
+)
+
+print("\nPayment Value by Payment Type:")
+print(
+    payments.groupby("payment_type")["payment_value"]
+    .agg(["count", "sum", "mean", "min", "max"])
+)
