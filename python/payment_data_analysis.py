@@ -64,3 +64,16 @@ print(
     payments.groupby("payment_type")["payment_value"]
     .agg(["count", "sum", "mean", "min", "max"])
 )
+
+print("\nZero Value Payment Records:")
+print(payments[payments["payment_value"] == 0])
+
+print("\nZero Value Records by Payment Type:")
+print(
+    payments[payments["payment_value"] == 0]
+    ["payment_type"]
+    .value_counts()
+)
+
+print("\nNegative Payment Records:")
+print(payments[payments["payment_value"] < 0])
