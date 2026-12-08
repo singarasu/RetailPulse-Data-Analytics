@@ -77,3 +77,38 @@ print(
 
 print("\nNegative Payment Records:")
 print(payments[payments["payment_value"] < 0])
+
+zero_payment_orders = payments[
+    payments["payment_value"] == 0
+]["order_id"].unique()
+
+orders = pd.read_csv("data/raw/olist_orders_dataset.csv")
+
+zero_payment_details = payments[
+    payments["order_id"].isin(zero_payment_orders)
+].merge(
+    orders[["order_id", "order_status"]],
+    on="order_id",
+    how="left"
+)
+
+print("\nZero Payment Order Investigation:")
+print(
+    zero_payment_details.sort_values(
+        ["order_id", "payment_sequential"]
+    ).to_string(index=False)
+)
+
+print("\nPayment Summary for Affected Orders:")
+print(
+    payments[
+        payments["order_id"].isin(zero_payment_orders)
+    ]
+    .groupby("order_id")
+    .agg(
+        payment_records=("payment_sequential", "count"),
+        total_payment=("payment_value", "sum"),
+        payment_types=("payment_type", lambda x: ", ".join(x))
+    )
+    .to_string()
+)
