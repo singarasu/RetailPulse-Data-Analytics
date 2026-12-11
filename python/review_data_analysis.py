@@ -43,3 +43,33 @@ print(
     .drop_duplicates()
     .shape[0]
 )
+
+duplicate_review_ids = reviews[
+    reviews["review_id"].duplicated(keep=False)
+]
+
+print("\nDuplicate Review ID Records:")
+print(
+    duplicate_review_ids.sort_values(
+        "review_id"
+    ).to_string(index=False)
+)
+
+print("\nDuplicate Review ID Summary:")
+print(
+    duplicate_review_ids.groupby("review_id").agg(
+        record_count=("order_id", "count"),
+        unique_orders=("order_id", "nunique"),
+        review_scores=("review_score", "nunique")
+    ).sort_values(
+        "record_count",
+        ascending=False
+    ).to_string()
+)
+
+print("\nDuplicate Order Review Summary:")
+print(
+    reviews.groupby("order_id").size()
+    .value_counts()
+    .sort_index()
+)
