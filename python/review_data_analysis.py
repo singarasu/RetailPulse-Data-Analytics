@@ -73,3 +73,55 @@ print(
     .value_counts()
     .sort_index()
 )
+
+print("\nReview ID Relationship:")
+print(
+    reviews.groupby("review_id").agg(
+        record_count=("order_id", "count"),
+        unique_orders=("order_id", "nunique"),
+        unique_scores=("review_score", "nunique")
+    ).query(
+        "record_count > 1"
+    ).value_counts(
+        ["unique_orders", "unique_scores"]
+    ).sort_index()
+)
+
+print("\nOrders With Multiple Reviews:")
+print(
+    reviews.groupby("order_id").agg(
+        review_count=("review_id", "count"),
+        unique_review_ids=("review_id", "nunique"),
+        unique_scores=("review_score", "nunique")
+    ).query(
+        "review_count > 1"
+    ).to_string()
+)
+
+review_id_summary = reviews.groupby("review_id").agg(
+    record_count=("order_id", "count"),
+    unique_orders=("order_id", "nunique"),
+    unique_scores=("review_score", "nunique")
+)
+
+print("\nReview ID Relationship Summary:")
+print(
+    review_id_summary.query("record_count > 1")
+    .groupby(["record_count", "unique_orders", "unique_scores"])
+    .size()
+    .to_string()
+)
+
+order_review_summary = reviews.groupby("order_id").agg(
+    review_count=("review_id", "count"),
+    unique_review_ids=("review_id", "nunique"),
+    unique_scores=("review_score", "nunique")
+)
+
+print("\nOrders With Multiple Reviews Summary:")
+print(
+    order_review_summary.query("review_count > 1")
+    .groupby(["review_count", "unique_review_ids", "unique_scores"])
+    .size()
+    .to_string()
+)
